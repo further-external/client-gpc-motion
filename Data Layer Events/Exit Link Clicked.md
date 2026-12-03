@@ -14,10 +14,7 @@ window.appEventData.push({
   "event": "Exit Link Clicked",
   "linkInfo": {
     "linkName": "<linkName>",
-    "linkId": "<linkId>",
     "linkUrl": "<linkUrl>",
-    "linkRegion": "<linkRegion>",
-    "linkContainer": "<linkContainer>",
     "linkType": "<linkType>",
     "context": {
       "ocn": "<ocn>"
@@ -32,12 +29,9 @@ window.appEventData.push({
 
 | Field | Type | Description | Example |
 | :--- | :--- | :--- | :--- |
-| **linkName** | string | The label of the clicked link. This is the value we count in reporting. | `Track It`, `Track All` |
-| **linkId** | string | Unique ID for the clicked element (DOM id, tracking id, or CMS id). | `track-it-ship-1` |
+| **linkName** | string | Which link was clicked. This is the value we count in reporting. `TRACK_ALL` is the link in the Track All modal. | `TRACK_IT`, `TRACK_ALL` |
 | **linkUrl** | string | The full destination URL. For P44 this has the OCN and a unique Fulfillment ID in it. For a legacy carrier link it has the carrier tracking number. | `https://p44.example.com/track?ocn=0000345420&fid=...`, `https://wwwapps.ups.com/WebTracking/...` |
-| **linkRegion** | string | The page section the link sits in. | `Body`, `Header` |
-| **linkContainer** | string | The module or component the link is in. | `Shipment Card`, `Order Summary`, `Track All Modal` |
-| **linkType** | string | Which experience the link is. We use this to split the new P44 experience from the legacy modal. | `Exit - P44`, `Exit - Modal` |
+| **linkType** | string | The destination of the link: the P44 tracking page or a carrier (FedEx / UPS) tracking page. | `EXIT_P44`, `EXIT_CARRIER` |
 | **context.ocn** | string | The Motion order number (OCN) the link belongs to. It stays the same across every shipment in an order. For P44 we can pull it from the URL. For legacy it has to come from page context. | `0000345420` |
  
  **Note**: `linkInfo.context` holds the ID of business object the link is acting on (the order, in this case).
@@ -60,5 +54,26 @@ Along with the spec, we want to add a data attribute to these elements for bette
   Track It
 </a>
 ```
+
+Values are uppercase with underscores (`TRACK_IT`, `EXIT_P44`), matching the Motion.com codebase convention. The event
+fires only for signed-in users, on pages that require a login.
+
+---
+
+## Noteworthy Changes
+
+### 2026-12-03
+
+Final values agreed with Motion.com development (11/25 to 12/1).
+
+| Field | Before | Now | Why |
+|---|---|---|---|
+| `linkName` | `Track It`, `Track All` | `TRACK_IT`, `TRACK_ALL` | Uppercase with underscores, the codebase convention |
+| `linkType` | `Exit - P44`, `Exit - Modal` | `EXIT_P44`, `EXIT_CARRIER` | Describes the destination only. `TRACK_ALL` already says the click came from the modal; `EXIT_CARRIER` covers FedEx / UPS links |
+| `linkId` | per element, e.g. `track-it-ship-1` | removed | Not used in reporting |
+| `linkRegion` | `Body`, `Header` | removed | Not used in reporting; the event only fires on the orders pages |
+| `linkContainer` | `Shipment Card`, `Order Summary`, `Track All Modal` | removed | Not used in reporting |
+
+`linkUrl`, `context.ocn` and the `data-analytics-track-by-tag-manager` attribute are unchanged.
 
 ---
