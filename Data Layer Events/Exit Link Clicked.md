@@ -16,8 +16,8 @@ window.appEventData.push({
     "linkName": "<linkName>",
     "linkUrl": "<linkUrl>",
     "linkType": "<linkType>",
-    "orderControlNumber": {
-      "ocn": "<ocn>"
+    "context": {
+      "orderControlNumber": "<orderControlNumber>"
     }
   }
 });
