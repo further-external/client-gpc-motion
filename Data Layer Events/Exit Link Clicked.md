@@ -32,7 +32,7 @@ window.appEventData.push({
 | **linkName** | string | Which link was clicked. This is the value we count in reporting. `TRACK_ALL` is the link in the Track All modal. | `TRACK_IT`, `TRACK_ALL` |
 | **linkUrl** | string | The full destination URL. For P44 this has the OCN and a unique Fulfillment ID in it. For a legacy carrier link it has the carrier tracking number. | `https://p44.example.com/track?ocn=0000345420&fid=...`, `https://wwwapps.ups.com/WebTracking/...` |
 | **linkType** | string | The destination of the link: the P44 tracking page or a carrier (FedEx / UPS) tracking page. | `EXIT_P44`, `EXIT_CARRIER` |
-| **context.orderControlNumber** | string | The Motion order number (OCN) the link belongs to. It stays the same across every shipment in an order. For P44 we can pull it from the URL. For legacy it has to come from page context. | `0000345420` |
+| **context.orderControlNumber** | string | The Motion order control number (OCN) the link belongs to. It stays the same across every shipment in an order, and it is the same value the Purchase event sends as `transactionId`, so clicks line up with order data. For P44 we can pull it from the URL. For carrier links it comes from page context. | `0000345420` |
  
  **Note**: `linkInfo.context` holds the ID of business object the link is acting on (the order, in this case).
 
@@ -73,7 +73,12 @@ Final values agreed with Motion.com development (11/25 to 12/1).
 | `linkId` | per element, e.g. `track-it-ship-1` | removed | Not used in reporting |
 | `linkRegion` | `Body`, `Header` | removed | Not used in reporting; the event only fires on the orders pages |
 | `linkContainer` | `Shipment Card`, `Order Summary`, `Track All Modal` | removed | Not used in reporting |
+| `context.ocn` | `0000345420` | renamed to `context.orderControlNumber` | Readable without knowing the acronym; same value as `transactionId` on the Purchase event |
 
-`linkUrl`, `context.ocn` and the `data-analytics-track-by-tag-manager` attribute are unchanged.
+`linkUrl` and the `data-analytics-track-by-tag-manager` attribute are unchanged. Repeat clicks and individual shipments are
+told apart by the order control number together with the Fulfillment ID in `linkUrl`.
+
+Adobe mapping proposed by Motion.com development (to confirm in the SDR): `linkName` to eVar67, `linkType` to eVar68,
+`linkUrl` to eVar64. The eVar68 friendly labels ("Exit to P44" / "Exit from Modal to …") need updating to the new values.
 
 ---
